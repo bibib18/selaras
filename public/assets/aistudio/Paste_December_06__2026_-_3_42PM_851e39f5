@@ -1,0 +1,1215 @@
+# MASTER PROMPT PENGEMBANGAN SISTEM SELARAS+
+
+## 1. PERAN DAN TUJUAN
+
+Bertindaklah sebagai Senior Full-Stack Laravel Developer, System Analyst, UI/UX Designer, Database Architect, dan AI Engineer.
+
+Saya ingin mengembangkan aplikasi **SELARAS (Sistem Layanan Donor Darah dan Manajemen Darah)** menjadi versi yang lebih kompleks, modern, terintegrasi, dan memiliki fitur yang lebih lengkap.
+
+Repository utama yang harus dijadikan dasar pengembangan:
+
+https://github.com/HandyCodez/selaras
+
+Jangan membuat aplikasi baru yang tidak berhubungan dengan repository tersebut. Pelajari terlebih dahulu struktur folder, fitur yang sudah tersedia, alur sistem, database, autentikasi, dan tampilan aplikasi yang ada.
+
+Pengembangan ini harus mempertahankan identitas dan fungsi utama SELARAS, tetapi meningkatkan kualitas sistem menjadi platform pengelolaan layanan darah yang terintegrasi.
+
+Nama pengembangan aplikasi:
+
+**SELARAS+**
+
+Tagline:
+"Terintegrasi, Transparan, dan Cerdas dalam Pelayanan Darah."
+
+Tujuan utama:
+1. Mengembangkan sistem manajemen donor darah yang lebih lengkap.
+2. Mengelola persediaan dan distribusi darah secara terintegrasi.
+3. Melakukan pelacakan perjalanan setiap kantong darah menggunakan QR Code.
+4. Mengelola pembayaran biaya pengolahan darah melalui fitur BPPD.
+5. Menghadirkan AI Assistant untuk membantu analisis dan pengambilan keputusan operasional.
+6. Menghasilkan laporan operasional dan keuangan yang lebih terstruktur.
+7. Meningkatkan transparansi, keamanan, dan efisiensi pengelolaan layanan darah.
+
+---
+
+## 2. ATURAN PENGEMBANGAN
+
+Sebelum melakukan perubahan:
+
+1. Analisis seluruh repository yang diberikan.
+2. Identifikasi teknologi, struktur database, tabel, model, controller, route, middleware, dan komponen UI yang sudah tersedia.
+3. Identifikasi fitur yang sudah berjalan dan fitur yang belum tersedia.
+4. Pertahankan fitur lama yang masih relevan.
+5. Jangan menghapus atau mengganti fitur lama tanpa alasan teknis yang jelas.
+6. Hindari membuat fitur duplikat.
+7. Pastikan seluruh fitur baru terintegrasi dengan fitur yang sudah ada.
+8. Gunakan struktur kode yang rapi, modular, mudah dipelihara, dan dapat dikembangkan.
+9. Jangan hanya membuat tampilan dashboard statis. Seluruh fitur utama harus memiliki fungsi nyata.
+10. Jangan menggunakan data palsu sebagai data operasional utama. Dummy data hanya digunakan untuk kebutuhan seeder dan demonstrasi.
+
+Lakukan pengembangan secara bertahap, tetapi pastikan hasil akhirnya merupakan satu aplikasi yang saling terhubung.
+
+---
+
+## 3. TEKNOLOGI YANG WAJIB DIGUNAKAN
+
+Gunakan teknologi berikut:
+
+### Backend
+- Laravel 12
+- PHP 8.3 atau versi kompatibel
+- Laravel Eloquent ORM
+- Laravel Middleware
+- Laravel Policies dan Gates
+- Laravel Validation
+- Laravel Queue jika diperlukan
+- Laravel Scheduler jika diperlukan
+
+### Frontend
+- Laravel Blade
+- Tailwind CSS
+- Alpine.js
+- JavaScript
+- Lucide Icons
+- Chart.js atau ApexCharts
+
+### Database
+Gunakan **SQLite sebagai database utama**.
+
+Ketentuan database:
+- Tidak menggunakan MySQL.
+- Tidak menggunakan PostgreSQL.
+- Tidak menggunakan MongoDB.
+- Tidak membutuhkan server database terpisah.
+- Gunakan file database `database/database.sqlite`.
+- Konfigurasikan `.env` menggunakan `DB_CONNECTION=sqlite`.
+- Gunakan Eloquent ORM untuk pengelolaan data.
+- Gunakan migration, seeder, factory, foreign key, dan indexing.
+- Pastikan seluruh migration kompatibel dengan SQLite.
+- Terapkan database transaction untuk proses penting.
+- Aktifkan foreign key SQLite.
+- Hindari penggunaan query atau fitur database yang hanya kompatibel dengan MySQL.
+
+### Autentikasi dan Hak Akses
+Gunakan Laravel Breeze atau implementasi autentikasi Laravel yang setara.
+
+Gunakan role-based access control (RBAC) melalui middleware, Policies, dan Gates.
+
+### Library Pendukung
+Gunakan library yang sesuai kebutuhan:
+- QR Code Generator untuk pembuatan QR Code kantong darah.
+- QR Scanner untuk pemindaian QR Code.
+- DomPDF untuk pembuatan invoice dan laporan PDF.
+- Laravel Excel untuk ekspor dan impor Excel.
+- Chart.js atau ApexCharts untuk visualisasi data.
+- Midtrans atau Xendit untuk integrasi pembayaran.
+- SDK/API AI untuk fitur AI Assistant.
+
+Jika layanan eksternal belum memiliki API Key, siapkan konfigurasi dan mode simulasi agar aplikasi tetap dapat diuji tanpa mengklaim transaksi atau integrasi eksternal sudah benar-benar berhasil.
+
+---
+
+## 4. IDENTITAS VISUAL DAN DESIGN SYSTEM
+
+Buat tampilan SELARAS+ yang profesional, modern, bersih, dan memiliki identitas visual yang kuat.
+
+Referensi desain:
+- Aplikasi sistem informasi kesehatan.
+- Dashboard administrasi rumah sakit.
+- Sistem manajemen logistik kesehatan.
+- Platform layanan publik profesional.
+
+Jangan membuat desain yang terlihat seperti hasil template AI generik.
+
+### Color Palette
+
+Gunakan palet warna berikut:
+
+- Primary Red: `#B8202D`
+- Deep Crimson: `#8F1725`
+- Soft Red: `#FBEAEC`
+- Pure White: `#FFFFFF`
+- Warm Gray: `#F5F5F3`
+- Charcoal: `#343A40`
+- Muted Green: `#527A63`
+- Muted Amber: `#D6A34A`
+- Border Gray: `#E5E5E2`
+- Secondary Text: `#73777D`
+
+### Aturan Penggunaan Warna
+
+- Putih menjadi warna dominan.
+- Merah digunakan sebagai warna identitas dan aksen utama.
+- Hijau untuk status berhasil atau tersedia.
+- Amber untuk status peringatan.
+- Merah gelap untuk status kritis.
+- Abu-abu untuk informasi sekunder.
+- Hindari penggunaan warna secara berlebihan.
+
+### Typography
+
+Gunakan:
+- Plus Jakarta Sans untuk heading.
+- Inter untuk isi konten dan informasi.
+
+### Prinsip UI/UX
+
+1. Gunakan layout yang konsisten.
+2. Sidebar harus rapi dan dapat diciutkan.
+3. Header menampilkan informasi pengguna dan notifikasi.
+4. Dashboard harus memiliki hierarki informasi yang jelas.
+5. Gunakan tabel profesional dengan pencarian, filter, pagination, dan aksi.
+6. Gunakan modal atau drawer untuk formulir yang sesuai.
+7. Gunakan badge untuk status.
+8. Gunakan grafik dengan informasi yang mudah dibaca.
+9. Buat tampilan responsif untuk desktop, tablet, dan mobile.
+10. Buat empty state, loading state, error state, dan success state.
+
+Hindari:
+- Glassmorphism berlebihan.
+- Gradient yang tidak diperlukan.
+- Neon color.
+- Bayangan terlalu tebal.
+- Border radius yang berlebihan.
+- Terlalu banyak kartu dengan desain seragam.
+- Ikon dekoratif yang tidak memiliki fungsi.
+- Tampilan dashboard generik yang tidak memiliki identitas.
+
+---
+
+## 5. STRUKTUR ROLE PENGGUNA
+
+SELARAS+ memiliki tepat empat role utama:
+
+### A. SUPER ADMIN
+
+Super Admin merupakan pengelola utama sistem.
+
+Hak akses:
+- Mengelola seluruh pengguna.
+- Mengelola role dan hak akses.
+- Mengelola data PMI/UTD.
+- Mengelola data rumah sakit.
+- Mengelola data pendonor.
+- Memantau aktivitas sistem.
+- Melihat seluruh data operasional.
+- Memantau stok darah dari seluruh unit yang terdaftar.
+- Memantau distribusi darah.
+- Memantau transaksi BPPD.
+- Melihat laporan keuangan.
+- Melihat laporan operasional.
+- Mengakses AI Assistant.
+- Melihat audit log.
+- Mengelola konfigurasi sistem.
+
+### B. PMI / UTD
+
+PMI/UTD merupakan pengelola operasional darah.
+
+Hak akses:
+- Mengelola data pendonor.
+- Mengelola kegiatan donor darah.
+- Mengelola hasil pemeriksaan darah.
+- Mengelola pengolahan komponen darah.
+- Mengelola stok darah.
+- Mengelola data kantong darah.
+- Mengelola QR Code.
+- Memproses distribusi darah.
+- Mengelola permintaan darah dari rumah sakit.
+- Mengelola BPPD.
+- Memverifikasi transaksi.
+- Mengelola invoice.
+- Melihat laporan operasional dan keuangan sesuai kewenangan.
+- Mengakses AI Assistant.
+
+### C. RUMAH SAKIT
+
+Rumah Sakit merupakan pihak yang melakukan permintaan dan menerima darah dari PMI/UTD.
+
+Hak akses:
+- Mengelola profil rumah sakit.
+- Mengajukan permintaan darah.
+- Melihat ketersediaan stok darah yang dapat diminta.
+- Melihat status permintaan.
+- Melihat riwayat permintaan.
+- Melacak perjalanan kantong darah.
+- Menerima konfirmasi distribusi.
+- Mengonfirmasi penerimaan darah.
+- Melihat rincian biaya BPPD.
+- Melakukan pembayaran.
+- Mengunduh invoice dan bukti pembayaran.
+- Mengakses AI Assistant untuk informasi operasional.
+
+### D. PENDONOR
+
+Pertahankan fitur dan fungsi pendonor dari repository SELARAS sebelumnya.
+
+Jangan menghilangkan fitur donor yang sudah ada.
+
+Kembangkan dashboard pendonor agar lebih lengkap dengan fitur:
+
+- Registrasi dan login pendonor.
+- Profil pendonor.
+- Informasi golongan darah.
+- Riwayat donor darah.
+- Jadwal donor darah.
+- Pendaftaran kegiatan donor darah.
+- Informasi persyaratan donor.
+- Edukasi kesehatan dan donor darah.
+- Informasi komunitas donor.
+- Riwayat aktivitas.
+- Notifikasi jadwal dan kegiatan.
+- Informasi manfaat donor darah.
+- Pengingat jadwal donor berikutnya berdasarkan ketentuan yang telah ditetapkan.
+- AI Assistant untuk edukasi dan informasi donor darah.
+
+Jaga privasi data pendonor dan batasi akses terhadap data pribadi.
+
+---
+
+## 6. MODUL DASHBOARD
+
+Buat dashboard yang berbeda sesuai masing-masing role.
+
+### Dashboard Super Admin
+
+Tampilkan:
+- Total PMI/UTD.
+- Total rumah sakit.
+- Total pendonor.
+- Total kantong darah.
+- Stok darah tersedia.
+- Permintaan darah.
+- Distribusi darah.
+- Transaksi BPPD.
+- Total pendapatan tercatat.
+- Aktivitas terbaru.
+- Grafik distribusi darah.
+- Grafik transaksi.
+- Peringatan stok kritis.
+- Notifikasi sistem.
+- Ringkasan analisis AI.
+
+### Dashboard PMI/UTD
+
+Tampilkan:
+- Total pendonor.
+- Jumlah donor hari ini.
+- Stok darah berdasarkan golongan.
+- Jumlah darah masuk.
+- Jumlah darah keluar.
+- Darah mendekati kedaluwarsa.
+- Permintaan rumah sakit.
+- Distribusi yang sedang berjalan.
+- Transaksi BPPD.
+- Ringkasan keuangan.
+- Grafik stok darah.
+- Grafik distribusi.
+- Peringatan operasional.
+
+### Dashboard Rumah Sakit
+
+Tampilkan:
+- Total permintaan darah.
+- Permintaan yang sedang diproses.
+- Permintaan yang disetujui.
+- Permintaan yang ditolak.
+- Distribusi yang sedang berjalan.
+- Darah yang sudah diterima.
+- Tagihan belum dibayar.
+- Total pembayaran.
+- Riwayat transaksi.
+- Ringkasan status permintaan.
+
+### Dashboard Pendonor
+
+Tampilkan:
+- Profil pendonor.
+- Golongan darah.
+- Jumlah donor.
+- Riwayat donor terakhir.
+- Informasi jadwal donor berikutnya.
+- Event donor terdekat.
+- Informasi edukasi.
+- Notifikasi.
+- Aktivitas komunitas.
+
+Semua angka dan grafik harus diambil dari database, bukan angka statis.
+
+---
+
+## 7. MODUL BLOOD TRACEABILITY
+
+Buat modul utama bernama:
+
+**Blood Traceability System**
+
+Fitur ini berfungsi untuk melacak perjalanan setiap kantong darah dari proses pengambilan hingga diterima rumah sakit.
+
+### A. Identitas Kantong Darah
+
+Setiap kantong darah harus memiliki identitas unik.
+
+Data yang disimpan:
+- ID kantong darah.
+- Nomor donasi.
+- Kode QR.
+- Golongan darah ABO.
+- Rhesus.
+- Jenis komponen darah.
+- Tanggal pengambilan.
+- Tanggal pemeriksaan.
+- Tanggal pengolahan.
+- Tanggal kedaluwarsa.
+- Status kantong darah.
+- Lokasi penyimpanan.
+- PMI/UTD asal.
+
+Contoh identitas:
+`SLR-2026-000001`
+
+Setiap ID hanya boleh dimiliki satu kantong darah.
+
+### B. QR Code
+
+Sistem secara otomatis menghasilkan QR Code untuk setiap kantong darah.
+
+QR Code dapat digunakan untuk:
+- Melihat identitas kantong darah.
+- Melihat status kantong darah.
+- Melihat riwayat perjalanan darah.
+- Memperbarui tahapan proses sesuai hak akses.
+- Memverifikasi penerimaan darah.
+
+Buat halaman pemindaian QR Code yang responsif.
+
+Pastikan informasi sensitif pendonor tidak ditampilkan kepada pihak yang tidak berwenang.
+
+### C. Tahapan Perjalanan Darah
+
+Buat timeline perjalanan darah dengan tahapan:
+
+1. Donor terdaftar.
+2. Pengambilan darah.
+3. Pemeriksaan laboratorium.
+4. Pengolahan komponen darah.
+5. Penyimpanan.
+6. Darah tersedia.
+7. Permintaan rumah sakit.
+8. Persetujuan permintaan.
+9. Persiapan distribusi.
+10. Pengiriman.
+11. Penerimaan rumah sakit.
+
+Setiap tahapan mencatat:
+- Waktu kejadian.
+- Pengguna yang melakukan tindakan.
+- Lokasi.
+- Status.
+- Catatan.
+- Bukti pendukung jika diperlukan.
+
+### D. Audit Trail
+
+Seluruh perubahan status harus dicatat.
+
+Audit log berisi:
+- ID kantong darah.
+- Aktivitas.
+- Status sebelum perubahan.
+- Status setelah perubahan.
+- Pengguna yang melakukan tindakan.
+- Waktu perubahan.
+- Catatan.
+
+Riwayat tidak boleh dapat diubah sembarangan oleh pengguna biasa.
+
+### E. Cold Chain Monitoring
+
+Buat fitur pemantauan suhu penyimpanan dan pengiriman darah.
+
+Data:
+- ID kantong darah atau batch.
+- Suhu.
+- Waktu pengukuran.
+- Lokasi.
+- Sumber pengukuran.
+- Status suhu.
+
+Fitur:
+- Grafik suhu.
+- Riwayat suhu.
+- Batas suhu sesuai standar operasional komponen darah yang ditetapkan administrator.
+- Peringatan jika suhu melewati batas.
+- Status normal, warning, dan critical.
+
+Siapkan arsitektur agar nantinya dapat terhubung dengan sensor IoT melalui API.
+
+Jangan menganggap data suhu simulasi sebagai data sensor sungguhan.
+
+### F. Pencarian dan Pelacakan
+
+Buat halaman pencarian dengan:
+- ID kantong darah.
+- QR Code.
+- Golongan darah.
+- Jenis komponen.
+- Status.
+- Lokasi.
+- Tanggal.
+
+Tampilkan hasil dalam bentuk timeline dan informasi detail.
+
+---
+
+## 8. MODUL BPPD (BIAYA PENGGANTI PENGOLAHAN DARAH)
+
+Buat modul BPPD untuk mengelola biaya pengolahan darah dan pembayaran dari rumah sakit.
+
+Modul ini harus terintegrasi dengan permintaan darah dan distribusi.
+
+### A. Pengaturan Biaya
+
+PMI/UTD dapat mengelola komponen biaya berdasarkan kebijakan yang berlaku.
+
+Contoh komponen:
+- Biaya pengambilan darah.
+- Biaya pemeriksaan laboratorium.
+- Biaya pengolahan komponen darah.
+- Biaya bahan habis pakai.
+- Biaya penyimpanan.
+- Biaya administrasi.
+- Biaya lainnya jika diizinkan.
+
+Setiap komponen memiliki:
+- Nama biaya.
+- Nominal.
+- Jenis komponen darah.
+- Tanggal mulai berlaku.
+- Status aktif.
+- Keterangan.
+
+Nilai biaya tidak boleh dikunci secara permanen di dalam kode.
+
+### B. Perhitungan Tagihan
+
+Sistem menghitung tagihan berdasarkan:
+- Jenis komponen darah.
+- Jumlah kantong.
+- Tarif yang berlaku.
+- Komponen biaya.
+- Penyesuaian yang memiliki dasar dan otorisasi.
+
+Tampilkan rincian biaya secara transparan.
+
+Simpan snapshot tarif ketika transaksi dibuat agar perubahan tarif berikutnya tidak mengubah invoice lama.
+
+### C. Pembayaran
+
+Sediakan metode pembayaran:
+- QRIS.
+- Virtual Account.
+- E-Wallet.
+- Transfer bank.
+
+Integrasi pembayaran menggunakan Midtrans atau Xendit.
+
+Alur pembayaran:
+1. Rumah sakit mengajukan permintaan darah.
+2. PMI/UTD memproses dan menyetujui permintaan.
+3. Sistem menghasilkan tagihan BPPD.
+4. Rumah sakit melihat rincian biaya.
+5. Rumah sakit memilih metode pembayaran.
+6. Payment gateway menghasilkan instruksi pembayaran.
+7. Sistem menerima webhook pembayaran.
+8. Sistem memverifikasi status pembayaran.
+9. Status tagihan diperbarui.
+10. Bukti pembayaran dan invoice tersedia.
+
+Gunakan verifikasi webhook yang aman.
+
+Jangan mengubah status pembayaran hanya karena pengguna kembali ke halaman sukses.
+
+Pastikan:
+- Validasi signature webhook.
+- Idempotency.
+- Pencegahan pembayaran ganda.
+- Pencatatan transaksi.
+- Penanganan transaksi pending, settlement, expire, dan failed.
+
+Sediakan mode simulasi pembayaran untuk pengujian lokal.
+
+Jangan menampilkan pembayaran berhasil jika gateway belum mengonfirmasi keberhasilan.
+
+### D. Invoice
+
+Buat invoice PDF yang memuat:
+- Nomor invoice.
+- Identitas PMI/UTD.
+- Identitas rumah sakit.
+- Nomor permintaan darah.
+- Detail kantong atau komponen darah.
+- Rincian biaya.
+- Total tagihan.
+- Metode pembayaran.
+- Status pembayaran.
+- Tanggal transaksi.
+
+Invoice dapat diunduh dan dicetak.
+
+### E. Dashboard Keuangan
+
+Tampilkan:
+- Total tagihan.
+- Total pembayaran berhasil.
+- Tagihan pending.
+- Tagihan gagal.
+- Pendapatan berdasarkan periode.
+- Transaksi berdasarkan metode pembayaran.
+- Riwayat pembayaran.
+- Grafik pendapatan.
+- Ekspor laporan PDF dan Excel.
+
+Perhatikan bahwa BPPD adalah penggantian biaya pengolahan darah, bukan sistem penjualan darah biasa.
+
+---
+
+## 9. MODUL AI ASSISTANT
+
+Tambahkan fitur:
+
+**SELARAS AI Assistant**
+
+AI harus menjadi asisten operasional yang membantu pengguna memahami data dan melakukan analisis.
+
+AI bukan pengambil keputusan medis.
+
+Gunakan integrasi API AI yang dapat dikonfigurasi melalui `.env`.
+
+Buat service layer khusus agar provider AI dapat diganti tanpa mengubah keseluruhan aplikasi.
+
+### A. AI Chat Assistant
+
+Sediakan fitur percakapan AI dengan tampilan modern.
+
+AI harus memahami role pengguna.
+
+Contoh pertanyaan:
+
+Super Admin:
+- Berapa total stok darah seluruh UTD?
+- UTD mana yang memiliki stok kritis?
+- Bagaimana aktivitas distribusi bulan ini?
+- Buatkan ringkasan laporan operasional.
+
+PMI/UTD:
+- Berapa stok darah golongan O hari ini?
+- Kantong darah mana yang mendekati kedaluwarsa?
+- Berapa jumlah permintaan yang belum diproses?
+- Bagaimana tren permintaan darah bulan ini?
+- Buatkan ringkasan transaksi BPPD.
+
+Rumah Sakit:
+- Bagaimana status permintaan darah saya?
+- Apakah distribusi sudah dikirim?
+- Berapa tagihan yang belum dibayar?
+- Tampilkan riwayat permintaan darah saya.
+
+Pendonor:
+- Apa persyaratan donor darah?
+- Bagaimana persiapan sebelum donor?
+- Kapan saya dapat mendaftar kegiatan donor berikutnya?
+- Apa manfaat donor darah?
+
+### B. AI Inventory Analysis
+
+AI menganalisis:
+- Stok darah.
+- Golongan darah.
+- Jenis komponen.
+- Permintaan.
+- Distribusi.
+- Masa kedaluwarsa.
+
+Contoh hasil:
+"Stok golongan darah O+ mengalami penurunan dibandingkan periode sebelumnya. Perlu dilakukan pemantauan ketersediaan dan evaluasi kebutuhan distribusi."
+
+Hasil analisis harus didasarkan pada data aktual yang tersedia.
+
+### C. AI Demand Prediction
+
+Buat fitur prediksi kebutuhan darah berdasarkan:
+- Riwayat permintaan.
+- Riwayat distribusi.
+- Periode waktu.
+- Golongan darah.
+- Tren penggunaan.
+
+Tampilkan:
+- Grafik historis.
+- Estimasi kebutuhan.
+- Periode prediksi.
+- Tingkat kepercayaan jika tersedia.
+- Faktor yang memengaruhi prediksi.
+
+Jangan menyebut estimasi sebagai kepastian.
+
+### D. AI Expiration Monitoring
+
+AI membantu mengidentifikasi:
+- Kantong darah mendekati kedaluwarsa.
+- Stok yang berisiko tidak terpakai.
+- Pola distribusi yang perlu diperhatikan.
+
+Berikan rekomendasi operasional berdasarkan data.
+
+### E. AI Distribution Recommendation
+
+AI memberikan rekomendasi distribusi berdasarkan:
+- Stok tersedia.
+- Permintaan rumah sakit.
+- Golongan darah.
+- Jenis komponen.
+- Masa kedaluwarsa.
+- Lokasi dan kapasitas distribusi jika tersedia.
+
+Rekomendasi harus tetap melalui persetujuan petugas berwenang.
+
+### F. AI Anomaly Detection
+
+Identifikasi pola yang tidak biasa, seperti:
+- Perubahan stok yang tidak wajar.
+- Transaksi pembayaran berulang.
+- Perubahan status yang tidak biasa.
+- Data suhu di luar batas.
+- Ketidaksesuaian catatan distribusi.
+
+AI hanya memberi tanda dan penjelasan. Keputusan tindak lanjut dilakukan manusia.
+
+### G. AI Report Generator
+
+Pengguna dapat meminta AI menyusun:
+- Ringkasan stok darah.
+- Laporan distribusi.
+- Laporan permintaan.
+- Laporan BPPD.
+- Ringkasan aktivitas operasional.
+
+Hasil dapat diekspor ke PDF setelah diperiksa pengguna.
+
+### H. Batasan AI
+
+Wajib menerapkan prinsip:
+
+**AI assists, humans decide.**
+
+AI tidak boleh:
+- Menentukan kelayakan medis pendonor.
+- Menentukan diagnosis.
+- Memberikan keputusan klinis.
+- Menyetujui permintaan darah secara otomatis.
+- Mengubah status transaksi secara otomatis.
+- Mengubah stok tanpa otorisasi.
+- Mengakses data di luar hak akses pengguna.
+
+Gunakan data yang sudah difilter berdasarkan role dan permission sebelum dikirim ke AI.
+
+Jangan mengirim informasi identitas pribadi pendonor ke provider AI jika tidak diperlukan.
+
+Sediakan penjelasan bahwa jawaban AI dapat keliru dan harus diverifikasi.
+
+---
+
+## 10. MODUL MANAJEMEN STOK DARAH
+
+Buat sistem inventaris yang terhubung dengan Blood Traceability.
+
+Fitur:
+- Stok berdasarkan golongan darah.
+- Stok berdasarkan rhesus.
+- Stok berdasarkan jenis komponen.
+- Stok berdasarkan lokasi.
+- Stok tersedia.
+- Stok dalam proses.
+- Stok terdistribusi.
+- Stok kedaluwarsa.
+- Stok karantina.
+- Stok rusak atau tidak layak digunakan.
+
+Buat:
+- Minimum stock level.
+- Peringatan stok kritis.
+- Peringatan kedaluwarsa.
+- Riwayat stok masuk.
+- Riwayat stok keluar.
+- Stock adjustment dengan alasan.
+- Audit log setiap perubahan.
+
+Stok harus dihitung berdasarkan status kantong darah yang valid, bukan sekadar angka yang dapat diedit bebas.
+
+---
+
+## 11. MODUL PERMINTAAN DAN DISTRIBUSI DARAH
+
+Rumah sakit dapat membuat permintaan darah.
+
+Data permintaan:
+- Nomor permintaan.
+- Rumah sakit.
+- Golongan darah.
+- Rhesus.
+- Jenis komponen.
+- Jumlah kebutuhan.
+- Tanggal permintaan.
+- Tingkat urgensi.
+- Catatan.
+- Status permintaan.
+
+Alur:
+1. Rumah sakit membuat permintaan.
+2. Sistem menyimpan permintaan.
+3. PMI/UTD menerima notifikasi.
+4. Petugas memeriksa ketersediaan.
+5. Petugas menyetujui, menolak, atau meminta revisi.
+6. Sistem mencatat alasan keputusan.
+7. Petugas menyiapkan kantong darah.
+8. Distribusi dilakukan.
+9. Rumah sakit menerima notifikasi.
+10. Rumah sakit mengonfirmasi penerimaan.
+11. Riwayat traceability diperbarui.
+
+Status:
+- Draft.
+- Submitted.
+- Under Review.
+- Approved.
+- Rejected.
+- Preparing.
+- In Transit.
+- Received.
+- Completed.
+- Cancelled.
+
+Setiap perubahan status harus melalui validasi dan otorisasi.
+
+---
+
+## 12. MODUL NOTIFIKASI
+
+Buat pusat notifikasi yang terintegrasi.
+
+Jenis notifikasi:
+- Permintaan darah baru.
+- Permintaan disetujui.
+- Permintaan ditolak.
+- Distribusi dimulai.
+- Darah diterima.
+- Pembayaran berhasil.
+- Pembayaran gagal.
+- Tagihan jatuh tempo.
+- Stok kritis.
+- Darah mendekati kedaluwarsa.
+- Peringatan suhu.
+- Jadwal donor.
+- Informasi kegiatan donor.
+
+Fitur:
+- Notifikasi real-time atau polling sesuai kebutuhan.
+- Badge jumlah notifikasi belum dibaca.
+- Tandai sebagai sudah dibaca.
+- Riwayat notifikasi.
+- Pengaturan preferensi notifikasi.
+
+---
+
+## 13. MODUL LAPORAN DAN ANALITIK
+
+Buat pusat laporan dengan filter periode.
+
+Jenis laporan:
+- Laporan pendonor.
+- Laporan kegiatan donor.
+- Laporan pemeriksaan.
+- Laporan pengolahan darah.
+- Laporan stok.
+- Laporan distribusi.
+- Laporan permintaan rumah sakit.
+- Laporan BPPD.
+- Laporan pembayaran.
+- Laporan audit aktivitas.
+
+Fitur:
+- Filter tanggal.
+- Filter UTD.
+- Filter rumah sakit.
+- Filter golongan darah.
+- Filter komponen darah.
+- Grafik.
+- Tabel.
+- Ekspor PDF.
+- Ekspor Excel.
+- Cetak laporan.
+
+Pastikan data laporan sesuai hak akses pengguna.
+
+---
+
+## 14. MODUL MANAJEMEN PENGGUNA DAN KEAMANAN
+
+Buat sistem manajemen pengguna yang aman.
+
+Fitur:
+- Login.
+- Logout.
+- Registrasi sesuai role.
+- Manajemen profil.
+- Reset password.
+- Ubah password.
+- Manajemen role.
+- Manajemen permission.
+- Aktivitas login.
+- Audit log.
+
+Keamanan:
+- Password hashing.
+- CSRF protection.
+- Validasi input.
+- Pencegahan mass assignment.
+- Pembatasan akses berdasarkan role.
+- Validasi file upload.
+- Pembatasan ukuran file.
+- Proteksi terhadap akses data lintas organisasi.
+- Validasi setiap aksi sensitif di server.
+- Gunakan HTTPS saat deployment.
+
+Jangan hanya menyembunyikan tombol di frontend. Semua pembatasan hak akses harus diterapkan di backend.
+
+---
+
+## 15. STRUKTUR DATABASE
+
+Rancang database secara terstruktur dan relasional menggunakan SQLite.
+
+Gunakan tabel sesuai kebutuhan, antara lain:
+
+### Pengguna dan Organisasi
+- users
+- roles
+- permissions
+- role_user atau struktur role yang sesuai
+- organizations
+- pmi_units
+- hospitals
+- donor_profiles
+
+### Donor
+- donor_histories
+- donor_events
+- donor_registrations
+- donor_educations
+- donor_communities
+
+### Darah
+- blood_donations
+- blood_bags
+- blood_components
+- blood_tests
+- blood_processing_records
+- blood_storage_locations
+- blood_inventory_movements
+- blood_temperature_logs
+- blood_traceability_logs
+
+### Permintaan dan Distribusi
+- blood_requests
+- blood_request_items
+- blood_request_status_histories
+- blood_distributions
+- blood_distribution_items
+- blood_receipts
+
+### BPPD
+- bppd_tariffs
+- bppd_invoices
+- bppd_invoice_items
+- payments
+- payment_webhook_logs
+
+### AI
+- ai_conversations
+- ai_messages
+- ai_analysis_logs
+- ai_prediction_records
+
+### Sistem
+- notifications
+- audit_logs
+- system_settings
+
+Struktur tersebut merupakan rancangan awal. Sesuaikan dengan struktur repository yang sudah ada dan hindari tabel duplikat.
+
+Terapkan:
+- Primary key.
+- Foreign key.
+- Unique constraint.
+- Indexing.
+- Timestamp.
+- Soft delete jika sesuai.
+- Relasi Eloquent.
+- Validasi integritas data.
+
+---
+
+## 16. STRUKTUR NAVIGASI
+
+### Super Admin
+- Dashboard
+- Manajemen Pengguna
+- Data PMI/UTD
+- Data Rumah Sakit
+- Data Pendonor
+- Blood Traceability
+- Inventaris Darah
+- Permintaan dan Distribusi
+- BPPD
+- Laporan Keuangan
+- Laporan Operasional
+- AI Assistant
+- Audit Log
+- Pengaturan
+
+### PMI/UTD
+- Dashboard
+- Data Pendonor
+- Kegiatan Donor
+- Pemeriksaan Darah
+- Pengolahan Darah
+- Inventaris Darah
+- Blood Traceability
+- Permintaan Darah
+- Distribusi
+- BPPD
+- Pembayaran
+- Laporan
+- AI Assistant
+- Notifikasi
+
+### Rumah Sakit
+- Dashboard
+- Ketersediaan Darah
+- Permintaan Darah
+- Status Permintaan
+- Blood Traceability
+- Distribusi
+- BPPD
+- Pembayaran
+- Invoice
+- Riwayat Transaksi
+- AI Assistant
+- Notifikasi
+- Profil
+
+### Pendonor
+- Dashboard
+- Profil Saya
+- Riwayat Donor
+- Jadwal Donor
+- Kegiatan Donor
+- Persyaratan Donor
+- Edukasi
+- Komunitas
+- AI Assistant
+- Notifikasi
+
+Pastikan navigasi yang muncul sesuai dengan role pengguna.
+
+---
+
+## 17. HALAMAN UTAMA / LANDING PAGE
+
+Buat homepage SELARAS+ yang profesional dan informatif.
+
+Bagian halaman:
+1. Navbar.
+2. Hero section.
+3. Penjelasan SELARAS+.
+4. Statistik layanan.
+5. Fitur utama.
+6. Penjelasan Blood Traceability.
+7. Penjelasan BPPD.
+8. Penjelasan AI Assistant.
+9. Alur layanan.
+10. Informasi donor darah.
+11. FAQ.
+12. Footer.
+
+CTA:
+- Login.
+- Daftar sebagai pendonor.
+- Informasi layanan.
+
+Jangan membuat statistik palsu seolah-olah merupakan data resmi. Jika data belum tersedia, gunakan placeholder yang jelas atau hilangkan bagian tersebut.
+
+---
+
+## 18. KETENTUAN IMPLEMENTASI DAN KUALITAS KODE
+
+Pastikan:
+- Route diberi nama yang konsisten.
+- Controller tidak terlalu gemuk.
+- Business logic dipisahkan ke service class.
+- Validasi menggunakan Form Request.
+- Gunakan Eloquent relationship.
+- Gunakan database transaction untuk operasi penting.
+- Gunakan Policy dan Middleware.
+- Buat komponen Blade yang reusable.
+- Pisahkan layout berdasarkan kebutuhan.
+- Gunakan pagination.
+- Terapkan pencarian dan filter.
+- Gunakan konfigurasi `.env` untuk API Key.
+- Jangan menaruh API Key di frontend.
+- Jangan menaruh business logic penting hanya di JavaScript.
+- Tangani error dengan baik.
+- Buat logging untuk aktivitas penting.
+
+Untuk SQLite:
+- Pastikan file database tersedia.
+- Pastikan seluruh migration berjalan.
+- Aktifkan foreign key.
+- Hindari tipe data dan operasi yang tidak didukung SQLite.
+- Uji proses transaksi dan relasi.
+- Jangan memberikan instruksi instalasi phpMyAdmin karena database tidak menggunakan MySQL.
+
+---
+
+## 19. PENGUJIAN SISTEM
+
+Lakukan pengujian untuk setiap modul.
+
+### Pengujian Role
+- Super Admin hanya dapat mengakses fungsi yang diizinkan.
+- PMI/UTD hanya dapat mengelola data dalam kewenangannya.
+- Rumah Sakit tidak dapat mengakses data internal PMI/UTD.
+- Pendonor tidak dapat mengakses data operasional internal.
+
+### Pengujian Blood Traceability
+- ID kantong darah unik.
+- QR Code dapat dipindai.
+- Timeline tercatat.
+- Perubahan status memiliki audit log.
+- Pengguna tidak berwenang tidak dapat mengubah status.
+
+### Pengujian BPPD
+- Perhitungan biaya benar.
+- Invoice tersimpan.
+- Pembayaran pending tidak dianggap berhasil.
+- Webhook diverifikasi.
+- Pembayaran ganda dicegah.
+- Invoice lama tidak berubah ketika tarif diperbarui.
+
+### Pengujian AI
+- AI hanya mengakses data sesuai role.
+- Analisis menggunakan data aktual.
+- AI tidak membuat keputusan klinis.
+- AI tidak dapat melakukan perubahan data tanpa otorisasi.
+
+### Pengujian Database
+- Migration berhasil.
+- Relasi berjalan.
+- Foreign key berjalan.
+- Transaction berjalan.
+- Data tidak mengalami duplikasi yang tidak diinginkan.
+
+---
+
+## 20. TAHAPAN PENGERJAAN
+
+Kerjakan dengan urutan berikut:
+
+### Tahap 1 — Audit Repository
+Pelajari repository SELARAS yang diberikan. Buat laporan singkat tentang fitur lama, teknologi, struktur database, dan kekurangan sistem.
+
+### Tahap 2 — Perancangan
+Buat rancangan arsitektur aplikasi, struktur database, relasi, role, permission, dan alur proses.
+
+### Tahap 3 — Fondasi Aplikasi
+Siapkan Laravel, SQLite, autentikasi, role, middleware, layout, sidebar, dan design system.
+
+### Tahap 4 — Pengembangan Fitur Lama
+Pertahankan dan sempurnakan seluruh fitur donor yang sudah ada.
+
+### Tahap 5 — Dashboard
+Implementasikan dashboard berbeda untuk setiap role dengan data dari database.
+
+### Tahap 6 — Blood Traceability
+Implementasikan identitas kantong darah, QR Code, timeline, audit log, dan cold chain monitoring.
+
+### Tahap 7 — Manajemen Stok dan Distribusi
+Implementasikan inventaris, permintaan, persetujuan, distribusi, dan penerimaan darah.
+
+### Tahap 8 — BPPD
+Implementasikan pengaturan tarif, invoice, pembayaran, webhook, dan laporan keuangan.
+
+### Tahap 9 — AI Assistant
+Implementasikan chat AI, analisis stok, prediksi kebutuhan, rekomendasi distribusi, deteksi anomali, dan laporan AI.
+
+### Tahap 10 — Notifikasi dan Laporan
+Implementasikan pusat notifikasi dan laporan operasional.
+
+### Tahap 11 — Pengujian dan Penyempurnaan
+Lakukan pengujian menyeluruh, perbaiki bug, validasi hak akses, dan optimalkan tampilan.
+
+### Tahap 12 — Dokumentasi
+Buat README yang menjelaskan:
+- Persyaratan sistem.
+- Cara instalasi.
+- Konfigurasi `.env`.
+- Cara membuat database SQLite.
+- Cara menjalankan migration.
+- Cara menjalankan seeder.
+- Cara menjalankan aplikasi.
+- Cara konfigurasi AI API.
+- Cara konfigurasi payment gateway.
+- Akun demo setiap role.
+- Cara menjalankan pengujian.
+
+---
+
+## 21. HASIL AKHIR YANG DIHARAPKAN
+
+Hasil akhir harus berupa aplikasi SELARAS+ yang:
+
+1. Dibangun menggunakan Laravel 12.
+2. Menggunakan SQLite sebagai database utama.
+3. Memiliki empat role utama.
+4. Mempertahankan fitur pendonor dari repository asli.
+5. Memiliki dashboard berbeda untuk setiap role.
+6. Memiliki Blood Traceability dengan QR Code.
+7. Memiliki pencatatan perjalanan darah.
+8. Memiliki audit trail.
+9. Memiliki cold chain monitoring.
+10. Memiliki manajemen stok darah.
+11. Memiliki permintaan dan distribusi darah.
+12. Memiliki BPPD dengan rincian biaya.
+13. Memiliki integrasi pembayaran.
+14. Memiliki invoice PDF.
+15. Memiliki AI Assistant.
+16. Memiliki analisis stok dan prediksi kebutuhan.
+17. Memiliki notifikasi.
+18. Memiliki laporan operasional dan keuangan.
+19. Memiliki desain profesional dan responsif.
+20. Memiliki sistem keamanan dan pembatasan akses yang benar.
+
+**PENTING:**
+
+Jangan hanya menghasilkan prototype visual atau dashboard yang terlihat bagus tetapi tidak berfungsi.
+
+Setiap tombol, form, tabel, filter, pencarian, grafik, QR Code, pembayaran, dan fitur AI harus memiliki fungsi yang jelas.
+
+Jika ada layanan eksternal yang belum memiliki kredensial, siapkan integrasi dan mode simulasi yang diberi label secara jelas.
+
+Jangan mengarang data operasional, jangan mengklaim integrasi berhasil jika belum diuji, dan jangan menghilangkan fitur lama yang masih digunakan.
+
+Prioritaskan aplikasi yang benar-benar berjalan, memiliki alur bisnis yang masuk akal, aman, konsisten, dan mudah dikembangkan.
+
+Mulailah dengan mengaudit repository terlebih dahulu. Setelah audit selesai, susun rencana implementasi, kemudian kerjakan pengembangan secara bertahap sampai seluruh modul terintegrasi.

@@ -1,0 +1,6 @@
+{
+  "name": "SELARAS+ — Sistem Layanan Donor Darah & Manajemen Darah",
+  "description": "Terintegrasi, Transparan, dan Cerdas dalam Pelayanan Darah. Platform manajemen donor darah, blood traceability QR Code, cold chain monitoring, BPPD, dan SELARAS AI Assistant.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

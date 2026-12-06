@@ -137,7 +137,12 @@ export function DonorWorkspace({ tab }: { tab: string }) {
     setError("");
     setMessage("");
     try {
-      const res = await apiFetch<{ registration_code: string; kuesioner_lolos: boolean }>(`/donor/events/${selectedEvent.id}/register`, {
+      const res = await apiFetch<{
+        registration_code: string;
+        kuesioner_lolos: boolean;
+        keputusan: string;
+        tunda_sampai: string | null;
+      }>(`/donor/events/${selectedEvent.id}/register`, {
         method: "POST",
         body: JSON.stringify({
           jawaban,
@@ -146,10 +151,16 @@ export function DonorWorkspace({ tab }: { tab: string }) {
         }),
       });
       setSelectedEvent(null);
+      const LABEL_KEPUTUSAN: Record<string, string> = {
+        lolos: "Lolos skrining awal",
+        perlu_perhatian: "Perlu perhatian petugas",
+        tunda: "Ditunda sementara",
+        tidak_boleh: "Belum dapat mendonor",
+      };
       setMessage(
-        `Terdaftar dengan kode QR ${res.registration_code}. Status skrining kuesioner: ${
-          res.kuesioner_lolos ? "Memenuhi syarat awal" : "Perlu evaluasi wawancara dokter"
-        }.`
+        `Terdaftar dengan kode QR ${res.registration_code}. Hasil skrining: ${
+          LABEL_KEPUTUSAN[res.keputusan] ?? "Perlu evaluasi wawancara dokter"
+        }${res.tunda_sampai ? ` (boleh donor lagi mulai ${res.tunda_sampai})` : ""}.`
       );
       loadAll();
     } catch (err) {

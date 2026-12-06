@@ -216,7 +216,41 @@ export const KUESIONER_SECTIONS: { label: string; questions: KuesionerQuestion[]
 
 export const KUESIONER_QUESTIONS = KUESIONER_SECTIONS.flatMap((s) => s.questions);
 
-export function evaluateKuesioner(jawaban: Record<string, boolean>, jenisKelamin?: string | null) {
+export type KeputusanKuesioner = "lolos" | "perlu_perhatian" | "tunda" | "tidak_boleh";
+
+// Jawaban bermasalah pada pertanyaan ini = tidak boleh donor
+const TIDAK_BOLEH_IDS = new Set([
+  "tesHivPositif",
+  "jarumSuntikObatTanpaResep",
+  "konsentratPembekuan",
+  "menderitaHepatitis",
+  "menderitaKankerLeukemia",
+  "pendarahanPenyakitDarah",
+]);
+
+// Lama tunda (hari). null = tunda sampai kondisi pulih, tanpa tanggal tetap.
+// Pertanyaan lain yang bermasalah = perlu_perhatian (dokter menilai).
+const TUNDA_HARI: Record<string, number | null> = {
+  sehatHariIni: null,
+  minumAntibiotik: null,
+  minumObatInfeksi: null,
+  minumAspirin: 3,
+  sakitKepalaDemam: 7,
+  sedangHamil: 42,
+  donorDarahTrombositPlasma: 56,
+  vaksinasiSuntikan: 56,
+  kontakVaksinSmallpox: 56,
+  donor2KantongAferesis: 112,
+  ...Object.fromEntries(
+    KUESIONER_QUESTIONS.filter((q) => q.num >= 11 && q.num <= 25).map((q) => [q.id, 365])
+  ),
+};
+
+export function evaluateKuesioner(
+  jawaban: Record<string, boolean>,
+  jenisKelamin?: string | null,
+  hariIni: Date = new Date()
+) {
   const applicable = KUESIONER_QUESTIONS.filter(
     (q) => !q.genderOnly || !jenisKelamin || q.genderOnly === jenisKelamin
   );
@@ -225,8 +259,29 @@ export function evaluateKuesioner(jawaban: Record<string, boolean>, jenisKelamin
     const safeAnswerIsYa = q.safeAnswer === "ya";
     return jawabYa !== safeAnswerIsYa;
   });
+
+  const tunda = bermasalah.filter((q) => q.id in TUNDA_HARI);
+  let keputusan: KeputusanKuesioner = "lolos";
+  let tundaSampai: string | null = null;
+
+  if (bermasalah.some((q) => TIDAK_BOLEH_IDS.has(q.id))) {
+    keputusan = "tidak_boleh";
+  } else if (tunda.length) {
+    keputusan = "tunda";
+    const maxHari = Math.max(...tunda.map((q) => TUNDA_HARI[q.id] ?? 0));
+    if (maxHari > 0) {
+      const d = new Date(hariIni);
+      d.setDate(d.getDate() + maxHari);
+      tundaSampai = d.toISOString().slice(0, 10);
+    }
+  } else if (bermasalah.length) {
+    keputusan = "perlu_perhatian";
+  }
+
   return {
-    lolos: bermasalah.length === 0,
+    lolos: keputusan === "lolos",
+    keputusan,
+    tunda_sampai: tundaSampai,
     bermasalah: bermasalah.map((q) => `${q.num}. ${q.text}`),
   };
 }

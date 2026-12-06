@@ -424,6 +424,8 @@ donorAndPmiRouter.post("/donor/events/:id/register", authenticate, requireRoles(
       id: Number(r.lastInsertRowid),
       registration_code: regCode,
       kuesioner_lolos: evalResult.lolos,
+      keputusan: evalResult.keputusan,
+      tunda_sampai: evalResult.tunda_sampai,
       catatan_kuesioner: evalResult.bermasalah,
     });
   } catch {

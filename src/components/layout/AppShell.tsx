@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth, type UserRole } from "../../context/AuthContext";
 import { apiFetch, formatDateID } from "../../lib/api";
+import selarasLogo from "../../assets/images/selaras_logo.jpg";
 import {
   LayoutDashboard,
   Users,
@@ -165,7 +166,14 @@ export function AppShell({
       >
         <div className="flex h-16 items-center justify-between border-b border-[#E5E5E2] px-4">
           {!collapsed && (
-            <span className="font-display text-lg font-bold tracking-tight text-[#B8202D]">SELARAS+</span>
+            <div className="flex items-center gap-2.5">
+              <img
+                src={selarasLogo}
+                alt="SELARAS+"
+                className="h-8 w-8 rounded-lg object-contain"
+              />
+              <span className="font-display text-lg font-bold tracking-tight text-[#B8202D]">SELARAS+</span>
+            </div>
           )}
           <button
             type="button"
@@ -228,7 +236,14 @@ export function AppShell({
           <div className="fixed inset-0 bg-black/30" onClick={() => setMobileOpen(false)} />
           <aside className="relative z-10 flex w-64 flex-col bg-white">
             <div className="flex h-14 items-center justify-between border-b border-[#E5E5E2] px-4">
-              <span className="font-display text-lg font-bold text-[#B8202D]">SELARAS+</span>
+              <div className="flex items-center gap-2.5">
+                <img
+                  src={selarasLogo}
+                  alt="SELARAS+"
+                  className="h-7 w-7 rounded-lg object-contain"
+                />
+                <span className="font-display text-lg font-bold text-[#B8202D]">SELARAS+</span>
+              </div>
               <button type="button" onClick={() => setMobileOpen(false)} className="p-1 text-[#73777D]">
                 <X className="size-5" />
               </button>

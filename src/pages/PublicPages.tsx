@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch, formatDateID } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import selarasLogo from "../assets/images/selaras_logo.jpg";
 import {
   ArrowRight,
   ChevronDown,
@@ -83,9 +84,14 @@ export function PublicSite({
           <button
             type="button"
             onClick={() => onNavigate("home")}
-            className="font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0 text-[#B8202D]"
+            className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0 text-[#B8202D]"
           >
-            SELARAS+
+            <img
+              src={selarasLogo}
+              alt="SELARAS+"
+              className="h-8 w-8 rounded-lg object-contain"
+            />
+            <span>SELARAS+</span>
           </button>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-[#73777D] md:flex">
@@ -545,7 +551,14 @@ export function PublicSite({
       <footer className="border-t border-[#E5E5E2] bg-white">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-6 py-8 md:flex-row md:items-center">
           <div>
-            <p className="font-display text-base font-bold text-[#B8202D]">SELARAS+</p>
+            <div className="flex items-center gap-2.5">
+              <img
+                src={selarasLogo}
+                alt="SELARAS+"
+                className="h-7 w-7 rounded-lg object-contain"
+              />
+              <p className="font-display text-base font-bold text-[#B8202D]">SELARAS+</p>
+            </div>
             <p className="mt-1 text-xs text-[#73777D]">Terintegrasi, Transparan, dan Cerdas dalam Pelayanan Darah.</p>
           </div>
           <div className="flex flex-wrap gap-5 text-xs text-[#73777D]">

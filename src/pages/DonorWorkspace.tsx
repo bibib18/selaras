@@ -4,7 +4,33 @@ import { useAuth } from "../context/AuthContext";
 import { INFORMED_CONSENT_TEXT, KUESIONER_SECTIONS } from "../shared/blood";
 import { QrCodeDisplay } from "../components/ui/QrCodeBox";
 import { StatusBadge } from "../components/ui/StatusBadge";
-import { CheckCircle2, MapPin, Calendar, X } from "lucide-react";
+import {
+  CheckCircle2,
+  MapPin,
+  Calendar,
+  X,
+  ShieldCheck,
+  AlertTriangle,
+  Activity,
+  Scale,
+  Droplets,
+  FileText,
+} from "lucide-react";
+
+function parseJsonSafe(raw: unknown, fallback: any = {}) {
+  if (!raw) return fallback;
+  if (typeof raw === "object") return raw;
+  try {
+    return JSON.parse(String(raw));
+  } catch {
+    return fallback;
+  }
+}
+
+function formatAntrian(no?: number | null) {
+  if (!no) return "—";
+  return `A-${String(no).padStart(3, "0")}`;
+}
 
 export function DonorWorkspace({ tab }: { tab: string }) {
   const { user, refreshUser } = useAuth();
@@ -41,6 +67,9 @@ export function DonorWorkspace({ tab }: { tab: string }) {
   const [kuesionerDetail, setKuesionerDetail] = useState<Record<string, string>>({});
   const [consentAgreed, setConsentAgreed] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+
+  // Detail Modal state untuk Kuesioner & Hasil Wawancara
+  const [detailReg, setDetailReg] = useState<any>(null);
 
   async function loadAll() {
     setError("");
@@ -139,6 +168,7 @@ export function DonorWorkspace({ tab }: { tab: string }) {
     try {
       const res = await apiFetch<{
         registration_code: string;
+        nomor_antrian?: number;
         kuesioner_lolos: boolean;
         keputusan: string;
         tunda_sampai: string | null;
@@ -158,7 +188,7 @@ export function DonorWorkspace({ tab }: { tab: string }) {
         tidak_boleh: "Belum dapat mendonor",
       };
       setMessage(
-        `Terdaftar dengan kode QR ${res.registration_code}. Hasil skrining: ${
+        `Terdaftar dengan No. Antrian ${formatAntrian(res.nomor_antrian)} (Kode QR: ${res.registration_code}). Hasil skrining: ${
           LABEL_KEPUTUSAN[res.keputusan] ?? "Perlu evaluasi wawancara dokter"
         }${res.tunda_sampai ? ` (boleh donor lagi mulai ${res.tunda_sampai})` : ""}.`
       );
@@ -179,6 +209,9 @@ export function DonorWorkspace({ tab }: { tab: string }) {
       setError((err as Error).message);
     }
   }
+
+  const parsedKuesioner = detailReg ? parseJsonSafe(detailReg.kuesioner_json, {}) : {};
+  const parsedWawancara = detailReg ? parseJsonSafe(detailReg.wawancara_json, null) : null;
 
   return (
     <div className="space-y-6">
@@ -387,8 +420,13 @@ export function DonorWorkspace({ tab }: { tab: string }) {
                 <div className="mt-4 border-t border-[#E5E5E2] pt-4">
                   {ev.my_registration_id && ev.my_registration_status !== "dibatalkan" ? (
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <StatusBadge status={ev.my_registration_status} />
+                        {ev.my_nomor_antrian && (
+                          <span className="rounded bg-[#FBEAEC] px-2 py-0.5 font-mono-tabular text-xs font-bold text-[#B8202D]">
+                            Antrian {formatAntrian(ev.my_nomor_antrian)}
+                          </span>
+                        )}
                         <span className="font-mono-tabular text-xs font-semibold text-[#343A40]">{ev.my_registration_code}</span>
                       </div>
                       {ev.my_registration_status === "menunggu_checkin" && (
@@ -563,16 +601,155 @@ export function DonorWorkspace({ tab }: { tab: string }) {
               {registrations.map((r) => (
                 <div key={r.id} className="flex items-center justify-between gap-4 rounded-md border border-[#E5E5E2] p-4">
                   <div className="space-y-1 text-xs">
-                    <StatusBadge status={r.status} />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge status={r.status} />
+                      {r.nomor_antrian && (
+                        <span className="rounded bg-[#FBEAEC] px-2 py-0.5 font-mono-tabular font-bold text-[#B8202D]">
+                          Antrian {formatAntrian(r.nomor_antrian)}
+                        </span>
+                      )}
+                    </div>
                     <p className="pt-1 font-semibold text-[#343A40]">{r.judul}</p>
                     <p className="text-[#73777D]">{r.pmi_unit_name} · {formatDateID(r.tanggal_mulai)}</p>
                     <p className="font-mono-tabular text-[#343A40]">Kode: {r.registration_code}</p>
+                    <button
+                      type="button"
+                      onClick={() => setDetailReg(r)}
+                      className="mt-1 inline-flex items-center gap-1 font-medium text-[#B8202D] hover:underline"
+                    >
+                      Lihat Kuesioner &amp; Hasil Wawancara
+                    </button>
                   </div>
                   <QrCodeDisplay value={r.registration_code} size={86} />
                 </div>
               ))}
             </div>
           </div>
+
+          {/* Modal Detail Kuesioner & Hasil Wawancara */}
+          {detailReg && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+              <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[#E5E5E2] bg-white p-6">
+                <div className="flex items-start justify-between gap-4 border-b border-[#E5E5E2] pb-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-[#343A40]">
+                      Detail Pendaftaran — {detailReg.judul}
+                    </h3>
+                    <p className="font-mono-tabular text-xs text-[#73777D]">
+                      No. Antrian: <strong className="text-[#B8202D]">{formatAntrian(detailReg.nomor_antrian)}</strong> · Kode: {detailReg.registration_code} · {detailReg.pmi_unit_name}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setDetailReg(null)} className="text-[#73777D] hover:text-[#343A40]">
+                    <X className="size-5" />
+                  </button>
+                </div>
+
+                <div className="mt-4 space-y-5">
+                  {/* Banner Skrining Awal */}
+                  {Number(detailReg.kuesioner_lolos) === 1 ? (
+                    <div className="flex flex-col items-center rounded-lg border border-[#D3E3D8] bg-[#EEF4F0] p-5 text-center">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#527A63] shadow-xs">
+                        <ShieldCheck className="size-5" />
+                      </div>
+                      <h4 className="mt-2.5 text-sm font-semibold text-[#343A40]">Lolos Skrining Awal</h4>
+                      <p className="mt-1 max-w-md text-xs text-[#527A63]">
+                        Jawaban kuesioner Anda tidak menunjukkan faktor risiko. Kelayakan akhir tetap ditentukan petugas saat wawancara medis.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center rounded-lg border border-[#F5E0A3] bg-[#FEF9E7] p-5 text-center">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#B7791F] shadow-xs">
+                        <AlertTriangle className="size-5" />
+                      </div>
+                      <h4 className="mt-2.5 text-sm font-semibold text-[#343A40]">Perlu Perhatian Petugas</h4>
+                      <p className="mt-1 max-w-md text-xs text-[#975A16]">
+                        Beberapa jawaban Anda menunjukkan kemungkinan faktor risiko. Petugas akan meninjau lebih lanjut saat wawancara medis.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Hasil Wawancara */}
+                  <div className="rounded-lg border border-[#E5E5E2] bg-white p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold text-[#343A40]">Hasil Wawancara — {detailReg.judul}</h4>
+                      <StatusBadge status={detailReg.status} />
+                    </div>
+                    {parsedWawancara ? (
+                      <div className="mt-3 divide-y divide-[#F5F5F3] text-xs">
+                        <div className="flex items-center justify-between py-2.5">
+                          <span className="inline-flex items-center gap-2 text-[#73777D]">
+                            <Activity className="size-4" /> Tensi
+                          </span>
+                          <span className="font-mono-tabular font-semibold text-[#343A40]">
+                            {parsedWawancara.tekananDarah || "—"}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between py-2.5">
+                          <span className="inline-flex items-center gap-2 text-[#73777D]">
+                            <Scale className="size-4" /> Berat Badan
+                          </span>
+                          <span className="font-mono-tabular font-semibold text-[#343A40]">
+                            {parsedWawancara.beratBadan ? `${parsedWawancara.beratBadan} kg` : "—"}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between py-2.5">
+                          <span className="inline-flex items-center gap-2 text-[#73777D]">
+                            <Droplets className="size-4" /> Hemoglobin
+                          </span>
+                          <span className="font-mono-tabular font-semibold text-[#343A40]">
+                            {parsedWawancara.hemoglobin ? `${parsedWawancara.hemoglobin} g/dL` : "—"}
+                          </span>
+                        </div>
+                        <div className="flex items-start justify-between gap-4 py-2.5">
+                          <span className="inline-flex shrink-0 items-center gap-2 text-[#73777D]">
+                            <FileText className="size-4" /> Catatan
+                          </span>
+                          <span className="text-right font-medium text-[#343A40]">
+                            {parsedWawancara.catatan || "—"}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="mt-3 text-xs text-[#73777D]">
+                        Belum ada hasil wawancara medis dari petugas UTD.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Ringkasan Jawaban Kuesioner */}
+                  <div className="rounded-lg border border-[#E5E5E2] bg-white p-4">
+                    <h4 className="text-sm font-semibold text-[#343A40]">Kuesioner — {detailReg.judul}</h4>
+                    <div className="mt-3 space-y-4">
+                      {KUESIONER_SECTIONS.map((sec) => (
+                        <div key={sec.label}>
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-[#B8202D]">{sec.label}</p>
+                          <div className="mt-1.5 divide-y divide-[#F5F5F3]">
+                            {sec.questions.map((q) => {
+                              const ans = Boolean(parsedKuesioner[q.id]);
+                              return (
+                                <div key={q.id} className="flex items-center justify-between gap-3 py-1.5 text-xs">
+                                  <span className="text-[#343A40]">{q.text}</span>
+                                  <span
+                                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                                      ans
+                                        ? "bg-[#FBEAEC] text-[#B8202D]"
+                                        : "bg-[#F5F5F3] text-[#73777D]"
+                                    }`}
+                                  >
+                                    {ans ? "Ya" : "Tidak"}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -110,12 +110,13 @@ class DonorController
                     (SELECT COUNT(*) FROM donor_registrations r WHERE r.event_id = e.id AND r.status != 'dibatalkan') AS pendaftar_count,
                     (SELECT r2.id FROM donor_registrations r2 WHERE r2.event_id = e.id AND r2.donor_id = ? LIMIT 1) AS my_registration_id,
                     (SELECT r3.status FROM donor_registrations r3 WHERE r3.event_id = e.id AND r3.donor_id = ? LIMIT 1) AS my_registration_status,
-                    (SELECT r4.registration_code FROM donor_registrations r4 WHERE r4.event_id = e.id AND r4.donor_id = ? LIMIT 1) AS my_registration_code
+                    (SELECT r4.registration_code FROM donor_registrations r4 WHERE r4.event_id = e.id AND r4.donor_id = ? LIMIT 1) AS my_registration_code,
+                    (SELECT r5.nomor_antrian FROM donor_registrations r5 WHERE r5.event_id = e.id AND r5.donor_id = ? LIMIT 1) AS my_nomor_antrian
              FROM donor_events e
              JOIN pmi_units p ON p.id = e.pmi_unit_id
              WHERE e.status = 'aktif' AND e.tipe = 'umum'
              ORDER BY e.tanggal_mulai ASC",
-            [$user['id'], $user['id'], $user['id']]
+            [$user['id'], $user['id'], $user['id'], $user['id']]
         );
         return response()->json(['events' => $events]);
     }
@@ -144,15 +145,23 @@ class DonorController
             return response()->json(['error' => 'Kuota peserta untuk kegiatan ini sudah penuh.'], 400);
         }
 
+        $maxAntrian = (int) (DB::selectOne(
+            'SELECT COALESCE(MAX(nomor_antrian), 0) AS max_no FROM donor_registrations WHERE event_id = ?',
+            [$id]
+        )->max_no ?? 0);
+        $nomorAntrian = $maxAntrian + 1;
+        $kodeAntrian = sprintf('A-%03d', $nomorAntrian);
+
         $regCode = sprintf('REG-%s-%d', date('Y'), random_int(1000, 9999));
 
         try {
             DB::insert(
                 "INSERT INTO donor_registrations
-                 (registration_code, donor_id, event_id, status, kuesioner_json, kuesioner_detail_json, kuesioner_lolos, informed_consent_agreed)
-                 VALUES (?, ?, ?, 'menunggu_checkin', ?, ?, ?, ?)",
+                 (registration_code, nomor_antrian, donor_id, event_id, status, kuesioner_json, kuesioner_detail_json, kuesioner_lolos, informed_consent_agreed)
+                 VALUES (?, ?, ?, ?, 'menunggu_checkin', ?, ?, ?, ?)",
                 [
                     $regCode,
+                    $nomorAntrian,
                     $user['id'],
                     $id,
                     json_encode($jawaban),
@@ -167,13 +176,14 @@ class DonorController
                 'userId' => $user['id'],
                 'category' => 'kegiatan_donor',
                 'title' => "Pendaftaran Kegiatan Berhasil: {$event->judul}",
-                'message' => "Kode registrasi QR Anda adalah {$regCode}. Tunjukkan QR Code saat check-in di lokasi.",
+                'message' => "Nomor antrian Anda {$kodeAntrian} (Kode QR: {$regCode}). Tunjukkan QR Code saat check-in di lokasi.",
                 'link' => '/kegiatan',
             ]);
 
             return response()->json([
                 'id' => $regId,
                 'registration_code' => $regCode,
+                'nomor_antrian' => $nomorAntrian,
                 'kuesioner_lolos' => $evalResult['lolos'],
                 'keputusan' => $evalResult['keputusan'],
                 'tunda_sampai' => $evalResult['tunda_sampai'],

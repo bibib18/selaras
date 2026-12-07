@@ -112,7 +112,7 @@ class BppdController
 
         $where = count($conditions) > 0 ? 'WHERE ' . implode(' AND ', $conditions) : '';
         $invoices = DB::select(
-            "SELECT i.*, r.request_number, h.nama AS hospital_name, h.alamat AS hospital_alamat,
+            "SELECT i.*, r.request_number, r.penjamin, r.no_sep_bpjs, h.nama AS hospital_name, h.alamat AS hospital_alamat,
                     p.nama AS pmi_unit_name, p.alamat AS pmi_unit_alamat
              FROM bppd_invoices i
              JOIN blood_requests r ON r.id = i.request_id

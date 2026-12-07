@@ -14,6 +14,7 @@ import {
   BrainCircuit,
   Calendar,
   MapPin,
+  LogIn,
 } from "lucide-react";
 
 type PublicView = "home" | "syarat" | "edukasi" | "berita" | "komunitas" | "login" | "register";
@@ -78,9 +79,8 @@ export function PublicSite({
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#343A40]">
-      {/* Top Bar Contract: Brand Wordmark — 4-5 Text Nav Links — 1 Primary CTA */}
       <header className="sticky top-0 z-40 border-b border-[#E5E5E2] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
           <button
             type="button"
             onClick={() => onNavigate("home")}
@@ -132,13 +132,21 @@ export function PublicSite({
             </button>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate("register")}
+              className="hidden rounded-md border border-[#E5E5E2] bg-white px-3.5 py-2 text-sm font-medium whitespace-nowrap text-[#343A40] transition-colors hover:bg-[#F5F5F3] sm:inline-flex"
+            >
+              Daftar
+            </button>
             <button
               type="button"
               onClick={() => onNavigate("login")}
-              className="rounded-md bg-[#B8202D] px-4 py-2 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-[#8F1725]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#B8202D] px-4 py-2 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-[#8F1725]"
             >
-              Masuk Sistem
+              <LogIn className="size-4" />
+              Masuk / Login
             </button>
           </div>
         </div>
@@ -177,13 +185,20 @@ export function PublicSite({
                 </li>
               ))}
             </ul>
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => onNavigate("register")}
                 className="rounded-md bg-[#B8202D] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#8F1725]"
               >
                 Daftar Sebagai Pendonor
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("login")}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#B8202D] bg-white px-5 py-2.5 text-sm font-medium text-[#B8202D] hover:bg-[#FBEAEC]"
+              >
+                <LogIn className="size-4" /> Masuk / Login
               </button>
             </div>
           </div>
@@ -295,7 +310,6 @@ export function PublicSite({
 
       {view === "home" && (
         <main>
-          {/* 2. Hero Section */}
           <section className="border-b border-[#E5E5E2] bg-[#FFFFFF]">
             <div className="mx-auto grid max-w-6xl items-stretch gap-10 px-6 py-14 lg:grid-cols-12">
               <div className="flex flex-col justify-center lg:col-span-6">
@@ -314,17 +328,24 @@ export function PublicSite({
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => onNavigate("register")}
+                    onClick={() => onNavigate("login")}
                     className="inline-flex items-center gap-2 rounded-md bg-[#B8202D] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#8F1725]"
+                  >
+                    <LogIn className="size-4" /> Masuk / Login
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("register")}
+                    className="inline-flex items-center gap-2 rounded-md border border-[#B8202D] bg-white px-5 py-2.5 text-sm font-medium text-[#B8202D] transition-colors hover:bg-[#FBEAEC]"
                   >
                     Daftar Sebagai Pendonor <ArrowRight className="size-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate("syarat")}
-                    className="inline-flex items-center gap-2 rounded-md border border-[#E5E5E2] bg-white px-5 py-2.5 text-sm font-medium text-[#343A40] transition-colors hover:bg-[#F5F5F3]"
+                    className="inline-flex items-center gap-2 rounded-md border border-[#E5E5E2] bg-white px-4 py-2.5 text-sm font-medium text-[#343A40] transition-colors hover:bg-[#F5F5F3]"
                   >
-                    Informasi Layanan & Syarat
+                    Syarat Donor
                   </button>
                 </div>
               </div>
@@ -342,7 +363,6 @@ export function PublicSite({
             </div>
           </section>
 
-          {/* 4. Statistik Layanan (Live dari Database SQLite) */}
           <section className="border-b border-[#E5E5E2] bg-[#F5F5F3]">
             <div className="mx-auto max-w-6xl px-6 py-8">
               <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
@@ -370,7 +390,6 @@ export function PublicSite({
             </div>
           </section>
 
-          {/* 3 & 5. Penjelasan & Fitur Utama */}
           <section className="mx-auto max-w-6xl px-6 py-16">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold text-[#B8202D]">Arsitektur Terpadu Empat Peran</p>
@@ -411,7 +430,6 @@ export function PublicSite({
             </div>
           </section>
 
-          {/* 6, 7, 8. Traceability + BPPD + AI Showcase Split */}
           <section className="border-y border-[#E5E5E2] bg-[#F5F5F3]">
             <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-12">
               <div className="lg:col-span-5">
@@ -454,7 +472,6 @@ export function PublicSite({
             </div>
           </section>
 
-          {/* 9 & 10. Jadwal Kegiatan & Informasi Donor */}
           <section className="mx-auto max-w-6xl px-6 py-16">
             <div className="grid gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
@@ -519,7 +536,6 @@ export function PublicSite({
             </div>
           </section>
 
-          {/* 11. FAQ */}
           <section className="border-t border-[#E5E5E2] bg-[#F5F5F3]">
             <div className="mx-auto max-w-4xl px-6 py-16">
               <h2 className="text-center text-2xl font-bold text-[#343A40]">Pertanyaan yang Sering Diajukan</h2>
@@ -547,7 +563,6 @@ export function PublicSite({
         </main>
       )}
 
-      {/* 12. Footer */}
       <footer className="border-t border-[#E5E5E2] bg-white">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-6 py-8 md:flex-row md:items-center">
           <div>
@@ -566,7 +581,7 @@ export function PublicSite({
             <button type="button" onClick={() => onNavigate("edukasi")} className="hover:text-[#343A40]">Edukasi</button>
             <button type="button" onClick={() => onNavigate("komunitas")} className="hover:text-[#343A40]">Komunitas</button>
             <button type="button" onClick={() => onNavigate("berita")} className="hover:text-[#343A40]">Berita</button>
-            <button type="button" onClick={() => onNavigate("login")} className="font-medium text-[#B8202D] hover:underline">Masuk Sistem</button>
+            <button type="button" onClick={() => onNavigate("login")} className="font-medium text-[#B8202D] hover:underline">Masuk / Login</button>
           </div>
         </div>
       </footer>

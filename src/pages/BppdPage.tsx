@@ -4,21 +4,21 @@ import { useAuth } from "../context/AuthContext";
 import { KOMPONEN_DARAH } from "../shared/blood";
 import { QrCodeDisplay } from "../components/ui/QrCodeBox";
 import { StatusBadge } from "../components/ui/StatusBadge";
-import { Check, CheckCircle2, Copy, Download, ShieldAlert } from "lucide-react";
+import { Check, CheckCircle2, Copy, Download, ShieldAlert, ShieldCheck } from "lucide-react";
 
 const STATIC_CHANNELS = [
   {
     method: "QRIS" as const,
-    channel: "QRIS Statis SELARAS+",
+    channel: "QRIS Statis SELARAS",
     number: "ID.CO.SELARAS.PMI.010211-STATIS",
-    holder: "UTD PMI — BPPD SELARAS+",
-    note: "Pindai QRIS statis resmi PMI/SELARAS+ menggunakan aplikasi mobile banking atau e-wallet sesuai nominal tagihan.",
+    holder: "UTD PMI — BPPD SELARAS",
+    note: "Pindai QRIS statis resmi PMI/SELARAS menggunakan aplikasi mobile banking atau e-wallet sesuai nominal tagihan.",
   },
   {
     method: "Virtual Account" as const,
     channel: "Mandiri Virtual Account",
     number: "8809-0020-2600-001",
-    holder: "UTD PMI — BPPD SELARAS+",
+    holder: "UTD PMI — BPPD SELARAS",
     note: "Transfer ke nomor Virtual Account statis Bank Mandiri di atas sesuai nominal tepat tagihan BPPD.",
   },
   {
@@ -32,7 +32,7 @@ const STATIC_CHANNELS = [
     method: "Transfer Bank" as const,
     channel: "BRI Corporate",
     number: "0091-01-000889-30-4",
-    holder: "UTD PMI — BPPD SELARAS+",
+    holder: "UTD PMI — BPPD SELARAS",
     note: "Transfer antarbank/BRI dan cantumkan nomor invoice pada berita acara transfer.",
   },
 ];
@@ -130,6 +130,7 @@ export function BppdPage() {
   }
 
   const settledPayment = selectedInv?.payments?.find((p: any) => p.status === "settlement") || selectedInv?.payments?.[0];
+  const isBpjs = selectedInv?.penjamin === "bpjs";
 
   return (
     <div className="space-y-6">
@@ -181,7 +182,14 @@ export function BppdPage() {
                   <span className="font-mono-tabular text-xs font-bold text-[#343A40]">{inv.invoice_number}</span>
                   <StatusBadge status={inv.status} />
                 </div>
-                <p className="mt-1 text-xs text-[#73777D]">{inv.hospital_name}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <p className="text-xs text-[#73777D]">{inv.hospital_name}</p>
+                  {inv.penjamin === "bpjs" && (
+                    <span className="inline-flex items-center rounded bg-[#EEF4F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#527A63]">
+                      BPJS Kesehatan
+                    </span>
+                  )}
+                </div>
                 <div className="mt-2 flex items-center justify-between text-xs">
                   <span className="font-mono-tabular text-[#73777D]">{inv.request_number}</span>
                   <span className="font-mono-tabular font-bold text-[#B8202D]">{formatRupiah(inv.total_amount)}</span>
@@ -200,13 +208,24 @@ export function BppdPage() {
               <div className="space-y-5 rounded-lg border border-[#E5E5E2] bg-white p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E5E2] pb-4">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-mono-tabular text-lg font-bold text-[#343A40]">{selectedInv.invoice_number}</h3>
                       <StatusBadge status={selectedInv.status} />
+                      {isBpjs && (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#D3E3D8] bg-[#EEF4F0] px-2 py-0.5 text-[11px] font-semibold text-[#527A63]">
+                          <ShieldCheck className="size-3" /> Ditanggung BPJS Kesehatan
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 text-xs text-[#73777D]">
                       {selectedInv.pmi_unit_name} → {selectedInv.hospital_name} · Permintaan{" "}
                       <span className="font-mono-tabular">{selectedInv.request_number}</span>
+                      {isBpjs && selectedInv.no_sep_bpjs && (
+                        <>
+                          {" "}
+                          · No. SEP: <span className="font-mono-tabular font-semibold text-[#343A40]">{selectedInv.no_sep_bpjs}</span>
+                        </>
+                      )}
                     </p>
                   </div>
                   <button
@@ -217,6 +236,17 @@ export function BppdPage() {
                     <Download className="size-3.5" /> Unduh Invoice PDF
                   </button>
                 </div>
+
+                {isBpjs && (
+                  <div className="rounded-md border border-[#D3E3D8] bg-[#EEF4F0] px-4 py-3 text-xs text-[#343A40]">
+                    <p className="font-semibold text-[#527A63]">Skema Penjaminan BPJS Kesehatan (Pasien Rp 0)</p>
+                    <p className="mt-0.5 text-[#73777D]">
+                      Pasien tidak dikenakan biaya darah. Tagihan BPPD ini diselesaikan secara B2B antara{" "}
+                      <strong className="text-[#343A40]">{selectedInv.hospital_name}</strong> dan{" "}
+                      <strong className="text-[#343A40]">{selectedInv.pmi_unit_name}</strong> sebagai dokumen audit & klaim INA-CBGs.
+                    </p>
+                  </div>
+                )}
 
                 {/* Itemized Snapshot */}
                 <div className="overflow-x-auto rounded-md border border-[#E5E5E2]">
@@ -251,8 +281,11 @@ export function BppdPage() {
                   </table>
                 </div>
 
-                <div className="flex items-center justify-between rounded-md bg-[#F5F5F3] px-4 py-3 text-sm font-bold">
-                  <span>Total Tagihan BPPD</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#F5F5F3] px-4 py-3 text-sm font-bold">
+                  <div>
+                    <span>Total Tagihan BPPD</span>
+                    {isBpjs && <span className="ml-2 text-xs font-normal text-[#527A63]">(B2B RS → PMI · Pasien Rp 0)</span>}
+                  </div>
                   <span className="font-mono-tabular text-[#B8202D]">{formatRupiah(selectedInv.total_amount)}</span>
                 </div>
 
@@ -309,7 +342,7 @@ export function BppdPage() {
                               <QrCodeDisplay
                                 value={`${selectedStatic.number}|INV:${selectedInv.invoice_number}|AMT:${selectedInv.total_amount}`}
                                 size={112}
-                                caption="QRIS Statis SELARAS+"
+                                caption="QRIS Statis SELARAS"
                               />
                             </div>
                           )}

@@ -304,6 +304,8 @@ class TraceabilityLogisticsController
         $validator = Validator::make($request->all(), [
             'pmi_unit_id' => 'required|integer',
             'urgensi' => 'nullable|in:biasa,mendesak,darurat',
+            'penjamin' => 'nullable|in:umum,bpjs',
+            'no_sep_bpjs' => 'nullable|string|max:60',
             'status' => 'nullable|in:Draft,Submitted',
             'catatan' => 'nullable|string',
             'hospital_id' => 'nullable|integer',
@@ -319,16 +321,18 @@ class TraceabilityLogisticsController
         $d = $request->all();
         $hospitalId = $user['role'] === 'rumah_sakit' ? (int) $user['hospital_id'] : (int) ($d['hospital_id'] ?? 1);
         $urgensi = $d['urgensi'] ?? 'biasa';
+        $penjamin = ($d['penjamin'] ?? 'umum') === 'bpjs' ? 'bpjs' : 'umum';
+        $noSep = $penjamin === 'bpjs' ? trim((string) ($d['no_sep_bpjs'] ?? '')) : '';
         $status = $d['status'] ?? 'Submitted';
 
-        $created = DB::transaction(function () use ($d, $hospitalId, $urgensi, $status, $user) {
+        $created = DB::transaction(function () use ($d, $hospitalId, $urgensi, $penjamin, $noSep, $status, $user) {
             $count = (int) DB::selectOne('SELECT COUNT(*) AS c FROM blood_requests')->c;
             $reqNum = sprintf('REQ-%s-%04d', date('Y'), $count + 1);
 
             DB::insert(
-                'INSERT INTO blood_requests (request_number, hospital_id, pmi_unit_id, requested_by, urgensi, status, catatan)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)',
-                [$reqNum, $hospitalId, (int) $d['pmi_unit_id'], $user['id'], $urgensi, $status, $d['catatan'] ?? '']
+                'INSERT INTO blood_requests (request_number, hospital_id, pmi_unit_id, requested_by, urgensi, penjamin, no_sep_bpjs, status, catatan)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$reqNum, $hospitalId, (int) $d['pmi_unit_id'], $user['id'], $urgensi, $penjamin, $noSep, $status, $d['catatan'] ?? '']
             );
             $requestId = (int) DB::getPdo()->lastInsertId();
 
@@ -347,6 +351,10 @@ class TraceabilityLogisticsController
                 [$requestId, $status, $user['id'], $d['catatan'] ?? 'Permintaan diajukan oleh Rumah Sakit']
             );
 
+            $penjaminLabel = $penjamin === 'bpjs'
+                ? 'BPJS Kesehatan' . ($noSep !== '' ? " (No. SEP: {$noSep})" : '')
+                : 'Umum';
+
             if ($status === 'Submitted') {
                 $totalQty = array_sum(array_map(fn ($i) => (int) $i['jumlah_diminta'], $d['items']));
                 $rsName = $user['hospital_name'] ?? 'Rumah Sakit';
@@ -356,7 +364,7 @@ class TraceabilityLogisticsController
                     'pmiUnitId' => (int) $d['pmi_unit_id'],
                     'category' => 'permintaan_baru',
                     'title' => "Permintaan Darah Baru ({$upperUrg}): {$reqNum}",
-                    'message' => "{$rsName} mengajukan {$totalQty} kantong darah.",
+                    'message' => "{$rsName} mengajukan {$totalQty} kantong darah · Penjamin: {$penjaminLabel}.",
                     'link' => '/permintaan',
                 ]);
             }
@@ -367,10 +375,10 @@ class TraceabilityLogisticsController
                 'entityType' => 'blood_request',
                 'entityId' => $reqNum,
                 'statusAfter' => $status,
-                'notes' => "Urgensi: {$urgensi}",
+                'notes' => "Urgensi: {$urgensi} · Penjamin: {$penjaminLabel}",
             ]);
 
-            return ['id' => $requestId, 'request_number' => $reqNum];
+            return ['id' => $requestId, 'request_number' => $reqNum, 'penjamin' => $penjamin, 'no_sep_bpjs' => $noSep];
         });
 
         return response()->json($created, 201);

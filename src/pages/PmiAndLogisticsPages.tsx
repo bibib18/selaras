@@ -1548,6 +1548,8 @@ export function RequestsPage() {
   const [pmiUnits, setPmiUnits] = useState<any[]>([]);
   const [pmiId, setPmiId] = useState("1");
   const [urgensi, setUrgensi] = useState<"biasa" | "mendesak" | "darurat">("biasa");
+  const [penjamin, setPenjamin] = useState<"umum" | "bpjs">("umum");
+  const [noSepBpjs, setNoSepBpjs] = useState("");
   const [catatan, setCatatan] = useState("");
   const [items, setItems] = useState([{ golongan_darah: "O+", komponen_darah: "PRC", jumlah_diminta: 1 }]);
   const [reviewTarget, setReviewTarget] = useState<any>(null);
@@ -1579,6 +1581,8 @@ export function RequestsPage() {
         body: JSON.stringify({
           pmi_unit_id: Number(pmiId),
           urgensi,
+          penjamin,
+          no_sep_bpjs: penjamin === "bpjs" ? noSepBpjs.trim() : null,
           status: "Submitted",
           catatan,
           items,
@@ -1586,6 +1590,7 @@ export function RequestsPage() {
       });
       setMsg(`Permintaan darah ${res.request_number} berhasil diajukan ke PMI/UTD.`);
       setCatatan("");
+      setNoSepBpjs("");
       load();
     } catch (e2) {
       setErr((e2 as Error).message);
@@ -1619,7 +1624,7 @@ export function RequestsPage() {
       {(user?.role === "rumah_sakit" || user?.role === "admin") && (
         <form onSubmit={handleCreateRequest} className="rounded-lg border border-[#E5E5E2] bg-white p-5">
           <h2 className="text-sm font-semibold text-[#343A40]">Ajukan Permintaan Darah Baru</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div className="mt-4 grid gap-4 md:grid-cols-4">
             <div>
               <label className="block text-xs font-medium">PMI / UTD Tujuan</label>
               <select value={pmiId} onChange={(e) => setPmiId(e.target.value)} className="mt-1 h-9 w-full rounded border border-[#E5E5E2] bg-white px-2 text-xs">
@@ -1635,10 +1640,37 @@ export function RequestsPage() {
               </select>
             </div>
             <div>
+              <label className="block text-xs font-medium">Penjamin Pasien</label>
+              <select value={penjamin} onChange={(e) => setPenjamin(e.target.value as "umum" | "bpjs")} className="mt-1 h-9 w-full rounded border border-[#E5E5E2] bg-white px-2 text-xs">
+                <option value="umum">Umum / Mandiri</option>
+                <option value="bpjs">BPJS Kesehatan (Pasien Rp 0)</option>
+              </select>
+            </div>
+            <div>
               <label className="block text-xs font-medium">Catatan Klinis / Ruangan</label>
               <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Contoh: Ruang Bedah / IGD" className="mt-1 h-9 w-full rounded border border-[#E5E5E2] px-3 text-xs" />
             </div>
           </div>
+
+          {penjamin === "bpjs" && (
+            <div className="mt-3 rounded-md border border-[#D3E3D8] bg-[#EEF4F0] p-3 text-xs">
+              <div className="grid gap-3 md:grid-cols-2 md:items-center">
+                <div>
+                  <label className="block font-semibold text-[#527A63]">No. SEP BPJS Kesehatan</label>
+                  <input
+                    required
+                    value={noSepBpjs}
+                    onChange={(e) => setNoSepBpjs(e.target.value)}
+                    placeholder="Contoh: 0123R0011226V000001"
+                    className="mt-1 h-9 w-full rounded border border-[#D3E3D8] bg-white px-3 font-mono-tabular text-xs"
+                  />
+                </div>
+                <p className="text-[11px] leading-relaxed text-[#343A40]">
+                  Pasien BPJS tidak dikenakan biaya darah (Rp 0). Invoice BPPD tetap diterbitkan B2B antara Rumah Sakit dan PMI sebagai bukti audit & klaim INA-CBGs.
+                </p>
+              </div>
+            </div>
+          )}
 
           <div className="mt-4 space-y-2">
             {items.map((it, idx) => (
@@ -1703,7 +1735,14 @@ export function RequestsPage() {
             <tbody className="divide-y divide-[#E5E5E2]">
               {requests.map((r) => (
                 <tr key={r.id}>
-                  <td className="py-2.5 pr-3 font-mono-tabular font-semibold text-[#343A40]">{r.request_number}</td>
+                  <td className="py-2.5 pr-3">
+                    <p className="font-mono-tabular font-semibold text-[#343A40]">{r.request_number}</p>
+                    {r.penjamin === "bpjs" && (
+                      <span className="mt-1 inline-flex items-center rounded bg-[#EEF4F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#527A63]">
+                        BPJS {r.no_sep_bpjs ? `· ${r.no_sep_bpjs}` : ""}
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2.5 pr-3">
                     <p className="font-medium">{r.hospital_name}</p>
                     <p className="text-[11px] text-[#73777D]">{r.pmi_unit_name}</p>
